@@ -8,14 +8,42 @@
 <channel>
 	<title>
 	Comments on: Designing and Building My Own Ergonomic Keyboard &#8211; Part 1	</title>
-	<atom:link href="https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-1/feed/" rel="self" type="application/rss+xml" />
+	<atom:link href="https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-1/feed/index.xml" rel="self" type="application/rss+xml" />
 	<link>https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-1/</link>
 	<description></description>
-	<lastBuildDate>Sun, 30 Aug 2026 15:54:29 +0000</lastBuildDate>
+	<lastBuildDate>Fri, 04 Sep 2026 06:08:21 +0000</lastBuildDate>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
 	<sy:updateFrequency>
 	1	</sy:updateFrequency>
-	<generator>https://wordpress.org/?v=7.1</generator>
-</channel>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+	<item>
+		<title>
+		By: Aakash Verma		</title>
+		<link>https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-1/#comment-9</link>
+
+		<dc:creator><![CDATA[Aakash Verma]]></dc:creator>
+		<pubDate>Fri, 04 Sep 2026 06:08:21 +0000</pubDate>
+		<guid isPermaLink="false">https://lakshyajeet.in/?p=1420#comment-9</guid>
+
+					<description><![CDATA[That&#039;s crazyyy. Btw where&#039;s the space button?]]></description>
+			<content:encoded><![CDATA[<p>That&#8217;s crazyyy. Btw where&#8217;s the space button?</p>
+]]></content:encoded>
+		
+			</item>
+		<item>
+		<title>
+		By: Pranjal Pratap Singh		</title>
+		<link>https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-1/#comment-8</link>
+
+		<dc:creator><![CDATA[Pranjal Pratap Singh]]></dc:creator>
+		<pubDate>Mon, 31 Aug 2026 09:33:55 +0000</pubDate>
+		<guid isPermaLink="false">https://lakshyajeet.in/?p=1420#comment-8</guid>
+
+					<description><![CDATA[This is phenomenal work, engineering peak!]]></description>
+			<content:encoded><![CDATA[<p>This is phenomenal work, engineering peak!</p>
+]]></content:encoded>
+		
+			</item>
+	</channel>
 </rss>

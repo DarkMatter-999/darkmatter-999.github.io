@@ -1,8 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="https://lakshyajeet.in/main-sitemap.xsl"?>
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/css" href="https://lakshyajeet.in/main-sitemap.css"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	<sitemap>
 		<loc>https://lakshyajeet.in/post-sitemap.xml</loc>
-		<lastmod>2026-08-30T15:54:29+00:00</lastmod>
+		<lastmod>2026-12-03T14:40:48+00:00</lastmod>
 	</sitemap>
 	<sitemap>
 		<loc>https://lakshyajeet.in/page-sitemap.xml</loc>
@@ -14,7 +14,7 @@
 	</sitemap>
 	<sitemap>
 		<loc>https://lakshyajeet.in/category-sitemap.xml</loc>
-		<lastmod>2026-08-30T15:54:29+00:00</lastmod>
+		<lastmod>2026-12-03T14:40:48+00:00</lastmod>
 	</sitemap>
 	<sitemap>
 		<loc>https://lakshyajeet.in/post_tag-sitemap.xml</loc>

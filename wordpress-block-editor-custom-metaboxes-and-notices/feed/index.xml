@@ -8,7 +8,7 @@
 <channel>
 	<title>
 	Comments on: WordPress Block Editor: Custom Metaboxes and Notices	</title>
-	<atom:link href="https://lakshyajeet.in/wordpress-block-editor-custom-metaboxes-and-notices/feed/" rel="self" type="application/rss+xml" />
+	<atom:link href="https://lakshyajeet.in/wordpress-block-editor-custom-metaboxes-and-notices/feed/index.xml" rel="self" type="application/rss+xml" />
 	<link>https://lakshyajeet.in/wordpress-block-editor-custom-metaboxes-and-notices/</link>
 	<description></description>
 	<lastBuildDate>Thu, 04 Dec 2025 09:51:22 +0000</lastBuildDate>
@@ -16,6 +16,6 @@
 	hourly	</sy:updatePeriod>
 	<sy:updateFrequency>
 	1	</sy:updateFrequency>
-	<generator>https://wordpress.org/?v=7.1</generator>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
 </channel>
 </rss>

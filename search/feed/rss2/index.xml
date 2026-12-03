@@ -9,16 +9,16 @@
 
 <channel>
 	<title>Lakshyajeet&#039;s Blog</title>
-	<atom:link href="https://lakshyajeet.in/search/feed/rss2/" rel="self" type="application/rss+xml" />
+	<atom:link href="https://lakshyajeet.in/search/feed/rss2/index.xml" rel="self" type="application/rss+xml" />
 	<link>https://lakshyajeet.in/</link>
 	<description></description>
-	<lastBuildDate>Sun, 30 Aug 2026 15:54:29 +0000</lastBuildDate>
+	<lastBuildDate>Thu, 03 Dec 2026 14:40:48 +0000</lastBuildDate>
 	<language>en-US</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
 	<sy:updateFrequency>
 	1	</sy:updateFrequency>
-	<generator>https://wordpress.org/?v=7.1</generator>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
 
 <image>
 	<url>https://lakshyajeet.in/wp-content/uploads/2025/12/nyan-150x150.png</url>
@@ -28,9 +28,521 @@
 	<height>32</height>
 </image> 
 	<item>
+		<title>Designing and Building My Own Ergonomic Keyboard – Part 2</title>
+		<link>https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-2/</link>
+					<comments>https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-2/#respond</comments>
+		
+		<dc:creator><![CDATA[lakshyajeet]]></dc:creator>
+		<pubDate>Thu, 03 Dec 2026 14:40:37 +0000</pubDate>
+				<category><![CDATA[Uncategorized]]></category>
+		<guid isPermaLink="false">https://lakshyajeet.in/?p=1439</guid>
+
+					<description><![CDATA[<p>With the keyboard built, the software turned out to be the hard half: setting up QMK, finding out my Blue Pill was a GD32 clone that wouldn't boot or enumerate, and building an Atreus-inspired keymap with three layers.</p>
+<p>The post <a href="https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-2/">Designing and Building My Own Ergonomic Keyboard – Part 2</a> appeared first on <a href="https://lakshyajeet.in/">Lakshyajeet&#039;s Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">In <a href="https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-1/" data-type="post" data-id="1420">Part 1</a> I ended with a printed case, 46 switches and a lot of solder joints that the multimeter agreed were not shorted. What I had was a very nice-looking object that could not type a single letter. That was the software&#8217;s job, and I assumed it would be the easy half.</p>
+
+
+
+<p class="wp-block-paragraph">It was not. This post is about getting QMK running on the board, the two bugs that turned out to be about the chip rather than my code, and the keymap I ended up with.</p>
+
+
+
+<figure class="wp-block-image aligncenter size-large"><img fetchpriority="high" decoding="async" width="1024" height="496" src="https://lakshyajeet.in/wp-content/uploads/2026/08/kb-completed-2-edited-1024x496.webp" alt="The finished matter46 split keyboard: two angled halves with white keycaps on dark brown 3D-printed plates, resting on a red and black wave-art desk mat." class="wp-image-1432" srcset="https://lakshyajeet.in/wp-content/uploads/2026/08/kb-completed-2-edited-1024x496.webp 1024w, https://lakshyajeet.in/wp-content/uploads/2026/08/kb-completed-2-edited-300x145.webp 300w, https://lakshyajeet.in/wp-content/uploads/2026/08/kb-completed-2-edited-768x372.webp 768w, https://lakshyajeet.in/wp-content/uploads/2026/08/kb-completed-2-edited-1536x744.webp 1536w, https://lakshyajeet.in/wp-content/uploads/2026/08/kb-completed-2-edited-2048x992.webp 2048w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<h2 class="wp-block-heading">Setting up QMK</h2>
+
+
+
+<p class="wp-block-paragraph">QMK describes a keyboard in a <code>keyboard.json</code> file: which microcontroller, which bootloader, which pins form the matrix, and where each key sits. Most of the work here is translating the physical build into that file.</p>
+
+
+
+<h3 class="wp-block-heading">One matrix for two halves</h3>
+
+
+
+<p class="wp-block-paragraph">Each half has 23 keys, and I wired both to the same controller. Instead of two separate matrices I treated the keyboard as a single 8 × 14 one. The left half uses rows 0 to 3 and columns 0 to 6, and the right half uses rows 4 to 7 and columns 7 to 13. That way both halves share the same row and column pins, which keeps the wiring between them to a single set of lines.</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><button class="dm-hcb-copy hljs" data-code="{
+    &quot;keyboard_name&quot;: &quot;matter46&quot;,
+    &quot;development_board&quot;: &quot;bluepill&quot;,
+    &quot;processor&quot;: &quot;STM32F103&quot;,
+    &quot;bootloader&quot;: &quot;stm32duino&quot;,
+    &quot;diode_direction&quot;: &quot;COL2ROW&quot;,
+
+    &quot;matrix_pins&quot;: {
+        &quot;cols&quot;: [&quot;A15&quot;, &quot;B3&quot;, &quot;B4&quot;, &quot;B5&quot;, &quot;B6&quot;, &quot;B7&quot;, &quot;B8&quot;, &quot;B1&quot;, &quot;B0&quot;, &quot;A7&quot;, &quot;A6&quot;, &quot;A5&quot;, &quot;A4&quot;, &quot;A3&quot;],
+        &quot;rows&quot;: [&quot;B15&quot;, &quot;A8&quot;, &quot;B9&quot;, &quot;A0&quot;, &quot;B11&quot;, &quot;B10&quot;, &quot;A2&quot;, &quot;A1&quot;]
+    }
+}" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z"></path></svg><span>Copy</span></button><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;keyboard_name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;matter46&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;development_board&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;bluepill&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;processor&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;STM32F103&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;bootloader&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;stm32duino&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;diode_direction&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;COL2ROW&quot;</span><span class="hljs-punctuation">,</span>
+
+    <span class="hljs-attr">&quot;matrix_pins&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;cols&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;A15&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B3&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B4&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B5&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B6&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B7&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B8&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B1&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B0&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;A7&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;A6&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;A5&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;A4&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;A3&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;rows&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;B15&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;A8&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B9&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;A0&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B11&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;B10&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;A2&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;A1&quot;</span><span class="hljs-punctuation">]</span>
+    <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre>
+
+
+
+<h3 class="wp-block-heading">The layout macro</h3>
+
+
+
+<p class="wp-block-paragraph">QMK also wants a <code>LAYOUT</code> macro that says which matrix position is which physical key. This is where Ergogen paid off again. I already had every key&#8217;s position from the layout in Part 1, so building the list was a matter of reading the coordinates and pairing each one with the row and column I had wired it to. Each entry is just a matrix position plus an <code>x</code> and <code>y</code>:</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><button class="dm-hcb-copy hljs" data-code="{&quot;matrix&quot;: [0, 0], &quot;x&quot;: 0, &quot;y&quot;: 0},
+{&quot;matrix&quot;: [0, 1], &quot;x&quot;: 1, &quot;y&quot;: 0},
+{&quot;matrix&quot;: [4, 13], &quot;x&quot;: 8, &quot;y&quot;: 0}" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z"></path></svg><span>Copy</span></button><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;matrix&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;x&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;y&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;matrix&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;x&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;y&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+<span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;matrix&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-number">13</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;x&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">8</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;y&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">}</span></code></pre>
+
+
+
+<p class="wp-block-paragraph">The right half is wired in the opposite column order, which is why the right-hand entries run backwards. It is easy to get this wrong, and the symptom is a key that types the letter next to the one you pressed.</p>
+
+
+
+<h3 class="wp-block-heading">Bootloader</h3>
+
+
+
+<p class="wp-block-paragraph">The board runs the stm32duino bootloader, which lets me flash over USB with <code>dfu-util</code>. The bootloader occupies the first 8 KiB of flash, so the application sits right after it. QMK already knows about this bootloader, so it is one line in the JSON.</p>
+
+
+
+<p class="wp-block-paragraph">Getting the bootloader onto the Blue Pill in the first place took a USB-to-TTL converter. The board does not ship with a USB bootloader, but the STM32 has a serial one built into its ROM. I moved the <code>BOOT0</code> jumper to 1, wired the converter&#8217;s TX to <code>PA10</code>, its RX to <code>PA9</code> and its ground to the board, and wrote the stm32duino bootloader to the start of flash over serial. With <code>BOOT0</code> back at 0, the board boots into the bootloader and shows up over USB as <code>1EAF:0003</code>. After that one-off step, everything else goes over USB. That same adapter would come back later for a very different job.</p>
+
+
+
+<h3 class="wp-block-heading">Keeping the firmware in this repo</h3>
+
+
+
+<p class="wp-block-paragraph">QMK only builds keyboards that live inside its own tree, under <code>keyboards/</code>. I did not want my firmware living in a folder deep inside a fork of QMK, so it lives in the keyboard&#8217;s own repository and gets symlinked into the QMK checkout:</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><button class="dm-hcb-copy hljs" data-code="ln -s ~/&lt;repo-clone&gt;/firmware ~/qmk_firmware/keyboards/handwired/matter46" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z"></path></svg><span>Copy</span></button><code class="hljs language-bash"><span class="hljs-built_in">ln</span> -s ~/&lt;repo-clone&gt;/firmware ~/qmk_firmware/keyboards/handwired/matter46</code></pre>
+
+
+
+<p class="wp-block-paragraph">QMK sees a normal keyboard folder, and my repository stays the single source of truth. Building and flashing is then one command with the board in its bootloader:</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><button class="dm-hcb-copy hljs" data-code="qmk flash -kb handwired/matter46 -km default -e EEPROM_DRIVER=vendor" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z"></path></svg><span>Copy</span></button><code class="hljs language-bash">qmk flash -kb handwired/matter46 -km default -e EEPROM_DRIVER=vendor</code></pre>
+
+
+
+<p class="wp-block-paragraph">I flashed it, and nothing happened.</p>
+
+
+
+<h2 class="wp-block-heading">It Doesn&#8217;t Boot</h2>
+
+
+
+<p class="wp-block-paragraph">Nothing showed up in <code>lsusb</code>. No error either, which is the worst kind of failure, because there is nothing to search for.</p>
+
+
+
+<h3 class="wp-block-heading">Printing from a chip with no screen</h3>
+
+
+
+<p class="wp-block-paragraph">My window into the chip was a USB-to-serial adapter. I wrote a tiny polled UART driver, pointed it at the TX pin on <code>PA9</code>, and sprinkled messages through the startup code: one after the clocks came up, one after the RTOS started, and so on.</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><button class="dm-hcb-copy hljs" data-code="screen /dev/ttyUSB0 115200" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z"></path></svg><span>Copy</span></button><code class="hljs language-bash">screen /dev/ttyUSB0 115200</code></pre>
+
+
+
+<p class="wp-block-paragraph">Reading the trace was like watching the keyboard take its first breaths. It got through the clock setup, reached the kernel, and then died right at the first context switch with a hard fault.</p>
+
+
+
+<h3 class="wp-block-heading">The chip was not the chip I ordered</h3>
+
+
+
+<p class="wp-block-paragraph">QMK runs on ChibiOS, a small real-time operating system, and ChibiOS is written for the STM32F103. My board was sold as an STM32F103 but carries a GD32F103 from GigaDevice, a clone that behaves the same almost everywhere. This was one of the places it didn&#8217;t.</p>
+
+
+
+<p class="wp-block-paragraph">ChibiOS uses interrupt priorities to protect its critical sections. On a real STM32F103 there are 4 priority bits, giving 16 levels. It puts the supervisor call at level 2 and the kernel&#8217;s lock level, <code>BASEPRI</code>, at level 3. I wrote values into the <code>BASEPRI</code> register and read them back to see what the chip actually kept:</p>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th>Written</th><th>Read back</th></tr></thead><tbody><tr><td><code>0x30</code></td><td><code>0x20</code></td></tr><tr><td><code>0x70</code></td><td><code>0x60</code></td></tr><tr><td><code>0xF0</code></td><td><code>0xE0</code></td></tr></tbody></table></figure>
+
+
+
+<p class="wp-block-paragraph">The lowest bit the chip could have kept in each value was gone. The GD32 only implements 3 priority bits, so only 8 levels. Levels 2 and 3 collapse into the same one, which means that when the kernel locks itself it also masks the very supervisor call it needs to switch contexts. The result is a hard fault on the first switch.</p>
+
+
+
+<figure class="wp-block-image aligncenter size-full"><img decoding="async" width="1920" height="1512" src="https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-uart-trace.webp" alt="UART boot trace from the matter46 firmware: the priority-register probe reads zero, while the BASEPRI probe shows the lowest implemented bit dropped, then the boot markers ending in ALIVE." class="wp-image-1449" srcset="https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-uart-trace.webp 1920w, https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-uart-trace-300x236.webp 300w, https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-uart-trace-1024x806.webp 1024w, https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-uart-trace-768x605.webp 768w, https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-uart-trace-1536x1210.webp 1536w" sizes="(max-width: 1920px) 100vw, 1920px" /><figcaption class="wp-element-caption">Abridged boot trace from the debug firmware, rebuilt from my debug notes.</figcaption></figure>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">The code was fine. The code was just written for a chip that I did not have.</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">The fix is small. Two defines in the keyboard&#8217;s <code>config.h</code> tell the firmware how many bits it really has:</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><button class="dm-hcb-copy hljs" data-code="#define __NVIC_PRIO_BITS 3U
+#define CORTEX_PRIORITY_BITS 3U" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z"></path></svg><span>Copy</span></button><code class="hljs language-c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> __NVIC_PRIO_BITS 3U</span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> CORTEX_PRIORITY_BITS 3U</span></code></pre>
+
+
+
+<p class="wp-block-paragraph">ChibiOS&#8217;s headers defined those unconditionally, so I wrapped both in <code>#ifndef</code> to let my values win. I also moved the timer and USB interrupts to priorities that fit in the 3-bit range. After that, the kernel booted all the way through and my trace ran to the end.</p>
+
+
+
+<h2 class="wp-block-heading">It Boots, But It Isn&#8217;t a Keyboard</h2>
+
+
+
+<p class="wp-block-paragraph">A running kernel is not a keyboard. <code>lsusb</code> still showed nothing. The firmware was alive, printing <code>ALIVE</code> over the serial line, but the computer never even noticed that something had been plugged in.</p>
+
+
+
+<h3 class="wp-block-heading">Proving it wasn&#8217;t the hardware</h3>
+
+
+
+<p class="wp-block-paragraph">Before touching more code I wanted to know whether I was chasing a software bug or a dead USB port on the chip. Two tests settled it, with nothing on the board changed:</p>
+
+
+
+<ul class="wp-block-list">
+<li>The bootloader shows up as a USB device (<code>1EAF:0003</code>).</li>
+
+
+
+<li>A small Arduino sketch that acts as a keyboard enumerated fine.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">So the USB silicon, the 48 MHz USB clock, the cable and the wiring all worked. The bug was in my firmware, somewhere between the registers looking healthy and the host never starting the conversation.</p>
+
+
+
+<h3 class="wp-block-heading">Dead ends</h3>
+
+
+
+<p class="wp-block-paragraph">This is the part where I spent the most time. I changed the order in which the USB bus gets attached and compared it against the Arduino code. I dug through ST&#8217;s own driver and ported a workaround from its suspend handler. I checked the register values over and over, and they kept looking correct. None of it changed what <code>lsusb</code> showed.</p>
+
+
+
+<h3 class="wp-block-heading">The pin I wasn&#8217;t looking at</h3>
+
+
+
+<p class="wp-block-paragraph">The Arduino core configures both USB data pins as plain inputs with no pull-up or pull-down. My board support code only ever touched <code>PA12</code> (D+). <code>PA11</code> (D−) was left in whatever state the board&#8217;s start-up code put it, and in this configuration that included an internal pull-up. A signal-level read of the pin looks fine, so it never showed up in any check I made. But USB detects a bus reset by watching both lines go low at once, and a competing pull-up on one of them is a plausible way to confuse that.</p>
+
+
+
+<p class="wp-block-paragraph">The fix was one extra call, added to the board&#8217;s USB connect and disconnect macros, that makes <code>PA11</code> a floating input:</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><button class="dm-hcb-copy hljs" data-code="palSetPadMode(GPIOA, 11, PAL_MODE_INPUT);" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z"></path></svg><span>Copy</span></button><code class="hljs language-c">palSetPadMode(GPIOA, <span class="hljs-number">11</span>, PAL_MODE_INPUT);</code></pre>
+
+
+
+<p class="wp-block-paragraph">I flashed it, ran <code>lsusb</code>, and there it was:</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><code>Bus 001 Device 014: ID feed:5065 DarkMatter-999 matter46</code></pre>
+
+
+
+<p class="wp-block-paragraph">It was a very good moment.</p>
+
+
+
+<figure class="wp-block-image aligncenter size-full"><img decoding="async" width="1760" height="276" src="https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-lsusb.webp" alt="Terminal output of lsusb showing the matter46 keyboard as feed:5065." class="wp-image-1450" srcset="https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-lsusb.webp 1760w, https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-lsusb-300x47.webp 300w, https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-lsusb-1024x161.webp 1024w, https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-lsusb-768x120.webp 768w, https://lakshyajeet.in/wp-content/uploads/2026/12/matter46-lsusb-1536x241.webp 1536w" sizes="(max-width: 1760px) 100vw, 1760px" /></figure>
+
+
+
+<h2 class="wp-block-heading">Cleaning Up the Mess</h2>
+
+
+
+<p class="wp-block-paragraph">By this point the firmware was full of scaffolding: print statements in the RTOS, in the USB driver, a fault handler that dumped registers, and a custom <code>main()</code>. Some of it was actively harmful. A typical line takes about 3 ms to send at 115200 baud, and I had put prints inside code that runs on every timer tick, which starved the main loop outright. One of them sat at the top of an exception handler and corrupted the exception frame.</p>
+
+
+
+<p class="wp-block-paragraph">I removed everything that wasn&#8217;t a fix and re-flashed to make sure it still worked. That also let me test a theory: the suspend workaround I had ported was no longer needed, so out it went, and the keyboard kept working. What remained is two small patches to QMK and ChibiOS (the priority-bit overrides and the pin change) plus the keyboard folder itself.</p>
+
+
+
+<p class="wp-block-paragraph">I did not want to throw the debugging tools away, since I had learned how much I would miss them. So the trace code is now a pair of patches behind a small script. <code>debug.sh on</code> applies them and <code>debug.sh off</code> removes them, leaving the normal build completely clean.</p>
+
+
+
+<h2 class="wp-block-heading">The Keymap</h2>
+
+
+
+<p class="wp-block-paragraph">With a working keyboard, I could finally do what Part 1 promised and build the keymap. With only 46 keys there is no number row, no function row and no dedicated arrow cluster, so most of the keyboard lives on layers. I took inspiration from the Keyboardio Atreus, which solves the same problem with three layers: a base layer for typing, a Fun layer for numbers and navigation, and an Upper layer for F-keys and media.</p>
+
+
+
+<h3 class="wp-block-heading">Base layer</h3>
+
+
+
+<p class="wp-block-paragraph">The letters are plain QWERTY. The arrow keys sit on the inner columns, which are the keys closest to the centre of each half, and the thumbs get the keys they are best at:</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><code>ESC  Q W E R T  ←  |  ↑  Y U I O P  -
+TAB  A S D F G  →  |  ↓  H J K L ;  '
+SFT  Z X C V B     |     N M , . /  SFT
+     CTL SPC GUI   |  BSPC  ENT/FUN  ALT</code></pre>
+
+
+
+<h3 class="wp-block-heading">Fun and Upper</h3>
+
+
+
+<p class="wp-block-paragraph">Holding the right home-row thumb key gives the Fun layer. Tapping it types Enter, which QMK calls a layer-tap:</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><button class="dm-hcb-copy hljs" data-code="#define FUN_ENT LT(_FUN, KC_ENT)   // tap: Enter, hold: FUN" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z"></path></svg><span>Copy</span></button><code class="hljs language-c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> FUN_ENT LT(_FUN, KC_ENT)   <span class="hljs-comment">// tap: Enter, hold: FUN</span></span></code></pre>
+
+
+
+<p class="wp-block-paragraph">On Fun, the top row becomes the numbers, the left half carries symbols, and <code>H J K L</code> turn into arrow keys, the Vim way. Home, End and the brackets sit nearby.</p>
+
+
+
+<p class="wp-block-paragraph">Upper is reached from Fun with the right outer thumb. It latches, like Caps Lock does for letters, so I can type a run of F-keys without holding anything. That one key toggles it on, and pressing it again toggles it off:</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><button class="dm-hcb-copy hljs" data-code="#define UPPER TG(_UPPER)" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z"></path></svg><span>Copy</span></button><code class="hljs language-c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> UPPER TG(_UPPER)</span></code></pre>
+
+
+
+<p class="wp-block-paragraph">The F-keys live on the left half and the media keys on the right. I also put a bootloader key out in the far corner, so reflashing no longer needs the physical reset button.</p>
+
+
+
+<h3 class="wp-block-heading">The full keymap</h3>
+
+
+
+<p class="wp-block-paragraph">Here is the whole <code>keymap.c</code>, in case you want to copy it or change it for your own board. Each <code>LAYOUT</code> lists the left half and then the right half, row by row, thumb keys last.</p>
+
+
+
+<pre class="wp-block-dm-hcb-highlighted-code-block"><button class="dm-hcb-copy hljs" data-code="// Copyright 2023 QMK
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// Atreus-inspired three layers: BASE, FUN (numbers, symbols, navigation) and
+// UPPER (F-keys, media, bootloader). FUN is held with the right home thumb,
+// UPPER is latched from FUN, like a Caps Lock for the layer.
+
+#include QMK_KEYBOARD_H
+
+enum layers {
+    _BASE,
+    _FUN,
+    _UPPER,
+};
+
+#define FUN_ENT LT(_FUN, KC_ENT) // tap: Enter, hold: FUN
+#define UPPER   TG(_UPPER)
+
+const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
+    [_BASE] = LAYOUT(
+        // Left half
+        KC_ESC,  KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,    KC_LEFT,
+        KC_TAB,  KC_A,    KC_S,    KC_D,    KC_F,    KC_G,    KC_RIGHT,
+        KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,
+        KC_LCTL, KC_SPC,  KC_LGUI,
+
+        // Right half
+        KC_UP,   KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_MINS,
+        KC_DOWN, KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,
+        KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
+        KC_BSPC, FUN_ENT, KC_LALT
+    ),
+
+    [_FUN] = LAYOUT(
+        // Left half
+        KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,    KC_TRNS,
+        KC_TRNS, KC_EXLM, KC_AT,   KC_HASH, KC_DLR,  KC_PERC, KC_TRNS,
+        KC_TRNS, KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN,
+        KC_TRNS, KC_TRNS, KC_TRNS,
+
+        // Right half
+        KC_TRNS, KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_DEL,
+        KC_TRNS, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, KC_HOME, KC_END,
+        KC_MINS, KC_EQL,  KC_LBRC, KC_RBRC, KC_BSLS, KC_TRNS,
+        KC_TRNS, KC_TRNS, UPPER
+    ),
+
+    [_UPPER] = LAYOUT(
+        // Left half
+        KC_TRNS, KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_F9,   KC_F10,  KC_F11,  KC_F12,  KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS,
+
+        // Right half
+        KC_TRNS, KC_MUTE, KC_VOLD, KC_VOLU, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_MPRV, KC_MPLY, KC_MNXT, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_PGUP, KC_PGDN, KC_TRNS, KC_TRNS, QK_BOOT,
+        KC_TRNS, KC_TRNS, UPPER
+    ),
+};" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z"></path></svg><span>Copy</span></button><code class="hljs language-c"><span class="hljs-comment">// Copyright 2023 QMK</span>
+<span class="hljs-comment">// SPDX-License-Identifier: GPL-2.0-or-later</span>
+
+<span class="hljs-comment">// Atreus-inspired three layers: BASE, FUN (numbers, symbols, navigation) and</span>
+<span class="hljs-comment">// UPPER (F-keys, media, bootloader). FUN is held with the right home thumb,</span>
+<span class="hljs-comment">// UPPER is latched from FUN, like a Caps Lock for the layer.</span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> QMK_KEYBOARD_H</span>
+
+<span class="hljs-class"><span class="hljs-keyword">enum</span> <span class="hljs-title">layers</span> {</span>
+    _BASE,
+    _FUN,
+    _UPPER,
+};
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> FUN_ENT LT(_FUN, KC_ENT) <span class="hljs-comment">// tap: Enter, hold: FUN</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> UPPER   TG(_UPPER)</span>
+
+<span class="hljs-type">const</span> <span class="hljs-type">uint16_t</span> PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
+    [_BASE] = LAYOUT(
+        <span class="hljs-comment">// Left half</span>
+        KC_ESC,  KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,    KC_LEFT,
+        KC_TAB,  KC_A,    KC_S,    KC_D,    KC_F,    KC_G,    KC_RIGHT,
+        KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,
+        KC_LCTL, KC_SPC,  KC_LGUI,
+
+        <span class="hljs-comment">// Right half</span>
+        KC_UP,   KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_MINS,
+        KC_DOWN, KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,
+        KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
+        KC_BSPC, FUN_ENT, KC_LALT
+    ),
+
+    [_FUN] = LAYOUT(
+        <span class="hljs-comment">// Left half</span>
+        KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,    KC_TRNS,
+        KC_TRNS, KC_EXLM, KC_AT,   KC_HASH, KC_DLR,  KC_PERC, KC_TRNS,
+        KC_TRNS, KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN,
+        KC_TRNS, KC_TRNS, KC_TRNS,
+
+        <span class="hljs-comment">// Right half</span>
+        KC_TRNS, KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_DEL,
+        KC_TRNS, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, KC_HOME, KC_END,
+        KC_MINS, KC_EQL,  KC_LBRC, KC_RBRC, KC_BSLS, KC_TRNS,
+        KC_TRNS, KC_TRNS, UPPER
+    ),
+
+    [_UPPER] = LAYOUT(
+        <span class="hljs-comment">// Left half</span>
+        KC_TRNS, KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_F9,   KC_F10,  KC_F11,  KC_F12,  KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS,
+
+        <span class="hljs-comment">// Right half</span>
+        KC_TRNS, KC_MUTE, KC_VOLD, KC_VOLU, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_MPRV, KC_MPLY, KC_MNXT, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_PGUP, KC_PGDN, KC_TRNS, KC_TRNS, QK_BOOT,
+        KC_TRNS, KC_TRNS, UPPER
+    ),
+};</code></pre>
+
+
+
+<h3 class="wp-block-heading">What I&#8217;m still not sure about</h3>
+
+
+
+<p class="wp-block-paragraph">The layer-tap on Enter is the one compromise. If I roll into it too quickly it can read as a tap instead of a hold, and I may need to tune how long it waits. While Upper is latched the Alt key is also unavailable, because its position is the toggle. I can live with both for now, and both are one-line changes.</p>
+
+
+
+<h2 class="wp-block-heading">Conclusion</h2>
+
+
+
+<p class="wp-block-paragraph">The keyboard works. It is a 46-key, split, columnar keyboard that I designed, printed, wired and wrote the firmware for, and it is what I am typing on as I write this.</p>
+
+
+
+<p class="wp-block-paragraph">Looking back, the part I would not have predicted is that the software side was dominated by a chip I did not know I had. A few things I would do differently:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Assume nothing about a clone.</strong> Compare the chip to the datasheet instead of the name on the board.</li>
+
+
+
+<li><strong>Keep a known-good reference.</strong> The Arduino sketch that enumerated saved me from chasing the wrong problem, because it ruled out the hardware.</li>
+
+
+
+<li><strong>Make the debug tools removable.</strong> The UART trace found both bugs, and it also caused its own, so being able to switch it off cleanly mattered.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Parts of this are still on the list. I deferred wireless in Part 1 because of the battery and charging complexity, and a custom PCB would replace the hand-wired matrix with something I could repeat. The firmware, the layout, the CAD files and the printable models are all in one repository if you would like to build your own:</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://github.com/DarkMatter-999/matter46">github.com/DarkMatter-999/matter46</a></p>
+
+
+
+<p class="wp-block-paragraph"></p>
+<p>The post <a href="https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-2/">Designing and Building My Own Ergonomic Keyboard – Part 2</a> appeared first on <a href="https://lakshyajeet.in/">Lakshyajeet&#039;s Blog</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-2/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
 		<title>Designing and Building My Own Ergonomic Keyboard &#8211; Part 1</title>
 		<link>https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-1/</link>
-					<comments>https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-1/#respond</comments>
+					<comments>https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-1/#comments</comments>
 		
 		<dc:creator><![CDATA[lakshyajeet]]></dc:creator>
 		<pubDate>Sun, 30 Aug 2026 15:54:29 +0000</pubDate>
@@ -77,7 +589,7 @@
 
 
 
-<figure class="wp-block-image aligncenter size-large"><img fetchpriority="high" decoding="async" width="1024" height="768" src="https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-1024x768.webp" alt="Microcontrollers" class="wp-image-1434" srcset="https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-1024x768.webp 1024w, https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-300x225.webp 300w, https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-768x576.webp 768w, https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-1536x1152.webp 1536w, https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-2048x1536.webp 2048w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+<figure class="wp-block-image aligncenter size-large"><img loading="lazy" decoding="async" width="1024" height="768" src="https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-1024x768.webp" alt="Microcontrollers" class="wp-image-1434" srcset="https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-1024x768.webp 1024w, https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-300x225.webp 300w, https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-768x576.webp 768w, https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-1536x1152.webp 1536w, https://lakshyajeet.in/wp-content/uploads/2026/08/microcontrollers-2048x1536.webp 2048w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
 
 
 
@@ -273,7 +785,7 @@
 
 
 
-<figure class="wp-block-image aligncenter size-large"><img decoding="async" width="1024" height="576" src="https://lakshyajeet.in/wp-content/uploads/2026/08/ergogen-1024x576.webp" alt="Keyboard design open in Ergogen" class="wp-image-1422" srcset="https://lakshyajeet.in/wp-content/uploads/2026/08/ergogen-1024x576.webp 1024w, https://lakshyajeet.in/wp-content/uploads/2026/08/ergogen-300x169.webp 300w, https://lakshyajeet.in/wp-content/uploads/2026/08/ergogen-768x432.webp 768w, https://lakshyajeet.in/wp-content/uploads/2026/08/ergogen.webp 1280w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+<figure class="wp-block-image aligncenter size-large"><img loading="lazy" decoding="async" width="1024" height="576" src="https://lakshyajeet.in/wp-content/uploads/2026/08/ergogen-1024x576.webp" alt="Keyboard design open in Ergogen" class="wp-image-1422" srcset="https://lakshyajeet.in/wp-content/uploads/2026/08/ergogen-1024x576.webp 1024w, https://lakshyajeet.in/wp-content/uploads/2026/08/ergogen-300x169.webp 300w, https://lakshyajeet.in/wp-content/uploads/2026/08/ergogen-768x432.webp 768w, https://lakshyajeet.in/wp-content/uploads/2026/08/ergogen.webp 1280w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
 
 
 
@@ -321,7 +833,7 @@
 
 
 
-<figure class="wp-block-image aligncenter size-large"><img decoding="async" width="1024" height="576" src="https://lakshyajeet.in/wp-content/uploads/2026/08/keyboard-1024x576.webp" alt="Completed keyboard design in FreeCAD" class="wp-image-1425" srcset="https://lakshyajeet.in/wp-content/uploads/2026/08/keyboard-1024x576.webp 1024w, https://lakshyajeet.in/wp-content/uploads/2026/08/keyboard-300x169.webp 300w, https://lakshyajeet.in/wp-content/uploads/2026/08/keyboard-768x432.webp 768w, https://lakshyajeet.in/wp-content/uploads/2026/08/keyboard.webp 1280w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+<figure class="wp-block-image aligncenter size-large"><img loading="lazy" decoding="async" width="1024" height="576" src="https://lakshyajeet.in/wp-content/uploads/2026/08/keyboard-1024x576.webp" alt="Completed keyboard design in FreeCAD" class="wp-image-1425" srcset="https://lakshyajeet.in/wp-content/uploads/2026/08/keyboard-1024x576.webp 1024w, https://lakshyajeet.in/wp-content/uploads/2026/08/keyboard-300x169.webp 300w, https://lakshyajeet.in/wp-content/uploads/2026/08/keyboard-768x432.webp 768w, https://lakshyajeet.in/wp-content/uploads/2026/08/keyboard.webp 1280w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></figure>
 
 
 
@@ -454,7 +966,7 @@
 ]]></content:encoded>
 					
 					<wfw:commentRss>https://lakshyajeet.in/designing-and-building-my-own-ergonomic-keyboard-part-1/feed/</wfw:commentRss>
-			<slash:comments>0</slash:comments>
+			<slash:comments>2</slash:comments>
 		
 		
 			</item>

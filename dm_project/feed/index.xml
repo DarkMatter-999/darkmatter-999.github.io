@@ -9,7 +9,7 @@
 
 <channel>
 	<title>Lakshyajeet&#039;s Blog</title>
-	<atom:link href="https://lakshyajeet.in/dm_project/feed/" rel="self" type="application/rss+xml" />
+	<atom:link href="https://lakshyajeet.in/dm_project/feed/index.xml" rel="self" type="application/rss+xml" />
 	<link>https://lakshyajeet.in/</link>
 	<description></description>
 	<lastBuildDate>Sun, 18 Jan 2026 07:11:54 +0000</lastBuildDate>
@@ -18,7 +18,7 @@
 	hourly	</sy:updatePeriod>
 	<sy:updateFrequency>
 	1	</sy:updateFrequency>
-	<generator>https://wordpress.org/?v=7.1</generator>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
 
 <image>
 	<url>https://lakshyajeet.in/wp-content/uploads/2025/12/nyan-150x150.png</url>

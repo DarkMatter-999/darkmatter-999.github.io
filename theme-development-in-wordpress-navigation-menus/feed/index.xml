@@ -8,7 +8,7 @@
 <channel>
 	<title>
 	Comments on: Theme Development in WordPress: Navigation Menus	</title>
-	<atom:link href="https://lakshyajeet.in/theme-development-in-wordpress-navigation-menus/feed/" rel="self" type="application/rss+xml" />
+	<atom:link href="https://lakshyajeet.in/theme-development-in-wordpress-navigation-menus/feed/index.xml" rel="self" type="application/rss+xml" />
 	<link>https://lakshyajeet.in/theme-development-in-wordpress-navigation-menus/</link>
 	<description></description>
 	<lastBuildDate>Thu, 04 Dec 2025 09:46:56 +0000</lastBuildDate>
@@ -16,6 +16,6 @@
 	hourly	</sy:updatePeriod>
 	<sy:updateFrequency>
 	1	</sy:updateFrequency>
-	<generator>https://wordpress.org/?v=7.1</generator>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
 </channel>
 </rss>
